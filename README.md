@@ -42,4 +42,12 @@ npm run dev
 
 Open the app and run a decision. The three starters exercise the sample model, which is deterministic and needs no key. `npm test` runs the graph: parallel overlap, retry, revision, blocked dependents, replan, and abort.
 
+The Browser page needs Chromium once: `npx playwright install chromium`.
+
+## Browser
+
+`/browse` is a separate agent. It takes a question, searches Wikipedia when you do not paste a link, and opens the page in Chromium. The answer is taken from the text on the page. It opens public `http` and `https` pages on ports 80 and 443 only. Local addresses, private networks, link-local metadata addresses, embedded passwords, and other ports are refused. It does not sign in or submit forms.
+
+A live model is used for that answer only when a signed-in person is running it and a model key is set. Otherwise the answer is quoted from the page. One model call at most, after the pages have been read.
+
 The sample model is the fallback, including for anyone who is not signed in. A live model runs only when `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` is set and the request carries a signed-in person from the published host. OpenAI is preferred when both are set. Optional model names: `OPENAI_MODEL` (default `gpt-4o-mini`) and `ANTHROPIC_MODEL` (default `claude-3-5-haiku-latest`). Keys are read from the environment and are never written into the repository or sent to the browser.

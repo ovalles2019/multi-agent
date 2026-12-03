@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteNav } from "@/components/site-nav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -211,12 +212,7 @@ export function PipelineConsole() {
 
   return (
     <div className="min-h-full">
-      <header className="sticky top-0 z-20 border-b border-black/5 bg-[#f5f5f7]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-12 max-w-5xl items-center justify-between px-5">
-          <span className="text-[15px] font-semibold tracking-[-0.01em]">Quorum</span>
-          <StageRail stage={started ? view.stage : null} />
-        </div>
-      </header>
+      <SiteNav current="quorum" trailing={<StageRail stage={started ? view.stage : null} />} />
 
       <section className="mx-auto max-w-3xl px-5 pt-16 text-center sm:pt-24">
         <p className="text-[13px] font-medium text-[#6e6e73]">LangGraph</p>
