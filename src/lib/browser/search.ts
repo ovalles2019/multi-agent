@@ -11,8 +11,12 @@ export async function searchWikipedia(query: string): Promise<string[]> {
   url.searchParams.set("srlimit", "3");
   url.searchParams.set("format", "json");
   const response = await fetch(url, {
+    cache: "no-store",
     signal: AbortSignal.timeout(8_000),
-    headers: { accept: "application/json" },
+    headers: {
+      accept: "application/json",
+      "user-agent": "QuorumBrowser/0.1 (public page reader)",
+    },
   });
   if (!response.ok) throw new Error("Search did not respond.");
   const data = (await response.json()) as {
