@@ -145,6 +145,22 @@ export function BrowserConsole() {
         </p>
       </section>
 
+      <figure className="mx-auto mt-10 w-full max-w-3xl px-5">
+        <video
+          className="w-full overflow-hidden rounded-[28px] bg-black shadow-[0_12px_40px_rgba(0,0,0,0.06)]"
+          controls
+          playsInline
+          preload="metadata"
+          poster="/browser-demo.jpg"
+          src="/browser-demo.mp4"
+        >
+          A 30-second run of the Browser agent.
+        </video>
+        <figcaption className="mt-3 text-center text-[13px] text-[#6e6e73]">
+          A run on the World Wide Web question, then a refusal of a metadata address.
+        </figcaption>
+      </figure>
+
       <section className="mx-auto mt-12 w-full max-w-3xl px-5">
         <div className="rounded-[28px] bg-white px-5 py-6 shadow-[0_12px_40px_rgba(0,0,0,0.06)] sm:px-8 sm:py-8">
           <div className="flex flex-wrap justify-center gap-2">

@@ -2,6 +2,10 @@
 
 Quorum is a multi-agent pipeline built as a LangGraph `StateGraph`. You give it a decision. A planner splits it into four tasks, workers run where the dependencies allow, a judge accepts or sends a draft back, and a settle step records every failure and chooses the recovery.
 
+[![A Browser run: Wikipedia answers the question, then a metadata address is refused](public/browser-demo.jpg)](public/browser-demo.mp4)
+
+That still is from a 30-second run of the Browser agent. Open the video to watch it search, read the Wikipedia page, answer from that page, and refuse a metadata address.
+
 ## The graph
 
 ```
