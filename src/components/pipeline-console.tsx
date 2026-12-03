@@ -2,8 +2,6 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Markdown } from "@/components/markdown";
@@ -18,7 +16,6 @@ import type {
   WorkerOutput,
 } from "@/lib/pipeline/types";
 import { cn } from "cn";
-import { Scale, Split, TriangleAlert, Waypoints } from "lucide-react";
 import { useMemo, useState } from "react";
 
 const EXAMPLES = [
@@ -213,40 +210,44 @@ export function PipelineConsole() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
-      <header className="flex flex-col gap-6 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-2xl">
-          <p className="font-mono text-xs tracking-[0.22em] text-primary uppercase">
-            LangGraph pipeline
-          </p>
-          <h1 className="mt-2 font-serif text-5xl leading-none text-foreground sm:text-6xl">
-            Quorum
-          </h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-            One graph, four jobs. A planner splits the decision, workers run side by side,
-            a judge accepts or sends work back, and failures retry, revise, block, or stop.
-          </p>
+    <div className="min-h-full">
+      <header className="sticky top-0 z-20 border-b border-black/5 bg-[#f5f5f7]/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-12 max-w-5xl items-center justify-between px-5">
+          <span className="text-[15px] font-semibold tracking-[-0.01em]">Quorum</span>
+          <StageRail stage={started ? view.stage : null} />
         </div>
-        <StageRail stage={started ? view.stage : null} />
       </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
-        <Card className="lg:sticky lg:top-6">
-          <CardHeader>
-            <CardTitle className="font-serif text-2xl">The decision</CardTitle>
-            <CardDescription>
-              Quorum plans four tasks: two start together, then a stress test, then a recommendation.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <div className="flex flex-wrap gap-2">
-              {EXAMPLES.map((example) => (
+      <section className="mx-auto max-w-3xl px-5 pt-16 text-center sm:pt-24">
+        <p className="text-[13px] font-medium text-[#6e6e73]">LangGraph</p>
+        <h1 className="mt-3 text-[44px] leading-[1.05] font-semibold tracking-[-0.035em] text-[#1d1d1f] sm:text-[68px]">
+          Four agents.
+          <br />
+          One decision.
+        </h1>
+        <p className="mx-auto mt-5 max-w-xl text-[19px] leading-snug text-[#6e6e73] sm:text-[21px]">
+          Plan the work. Run what can run together. Judge every draft. Recover when something fails.
+        </p>
+      </section>
+
+      <section className="mx-auto mt-12 w-full max-w-3xl px-5">
+        <div className="rounded-[28px] bg-white px-5 py-6 shadow-[0_12px_40px_rgba(0,0,0,0.06)] sm:px-8 sm:py-8">
+          <div className="flex flex-wrap justify-center gap-2">
+            {EXAMPLES.map((example) => {
+              const selected = request === example.request;
+              return (
                 <Button
                   key={example.label}
                   type="button"
-                  variant={request === example.request ? "secondary" : "outline"}
+                  variant={selected ? "default" : "outline"}
                   size="sm"
                   disabled={view.status === "running"}
+                  className={cn(
+                    "h-8 rounded-full px-3.5 text-[13px] font-normal",
+                    selected
+                      ? "bg-[#1d1d1f] text-white hover:bg-[#1d1d1f]"
+                      : "border-black/10 bg-white text-[#1d1d1f] hover:bg-[#f5f5f7]",
+                  )}
                   onClick={() => {
                     if (example.request === request) return;
                     setRequest(example.request);
@@ -255,25 +256,27 @@ export function PipelineConsole() {
                 >
                   {example.label}
                 </Button>
-              ))}
-            </div>
-            <label className="flex flex-col gap-2 text-sm" htmlFor="decision">
-              <span className="text-muted-foreground">What should the panel decide?</span>
-              <Textarea
-                id="decision"
-                value={request}
-                onChange={(event) => {
-                  const next = event.target.value;
-                  setRequest(next);
-                  if ((view.status === "done" || view.status === "error") && next !== request) {
-                    setView(INITIAL);
-                  }
-                }}
-                disabled={view.status === "running"}
-                className="min-h-40 text-sm leading-relaxed"
-              />
-            </label>
-            <label className="flex items-start gap-3 text-sm">
+              );
+            })}
+          </div>
+          <label className="mt-6 flex flex-col gap-2 text-left" htmlFor="decision">
+            <span className="text-[13px] font-medium text-[#6e6e73]">The decision</span>
+            <Textarea
+              id="decision"
+              value={request}
+              onChange={(event) => {
+                const next = event.target.value;
+                setRequest(next);
+                if ((view.status === "done" || view.status === "error") && next !== request) {
+                  setView(INITIAL);
+                }
+              }}
+              disabled={view.status === "running"}
+              className="min-h-36 rounded-2xl border-black/10 bg-[#f5f5f7] px-4 py-3 text-[16px] leading-relaxed text-[#1d1d1f] shadow-none"
+            />
+          </label>
+          <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <label className="flex items-start gap-3 text-left text-[14px]">
               <Switch
                 checked={injectFaults}
                 onCheckedChange={setInjectFaults}
@@ -281,181 +284,190 @@ export function PipelineConsole() {
                 className="mt-0.5"
               />
               <span>
-                <span className="block font-medium">Inject faults</span>
-                <span className="text-muted-foreground">
-                  The survey worker times out once, and the first stress draft fails the judge.
-                  Both are scheduled so the recovery path is visible. Turn this off for a clean run.
+                <span className="block font-medium text-[#1d1d1f]">Show recovery</span>
+                <span className="text-[#6e6e73]">
+                  One timeout and one rejected draft, so the retry and the revision are visible.
                 </span>
               </span>
             </label>
             <Button
               type="button"
               size="lg"
-              className="w-full"
+              className="h-11 shrink-0 rounded-full bg-[#0071e3] px-6 text-[17px] font-normal text-white hover:bg-[#0077ed]"
               disabled={view.status === "running" || request.trim().length < 12}
               onClick={() => void run()}
             >
-              {view.status === "running" ? "Pipeline running" : "Run the pipeline"}
+              {view.status === "running" ? "Running" : "Run"}
             </Button>
-            {view.note ? <p className="text-xs leading-relaxed text-muted-foreground">{view.note}</p> : null}
-            {view.modelLabel ? (
-              <Badge variant="outline" className="w-fit">
-                {view.modelLabel}
-              </Badge>
-            ) : null}
-          </CardContent>
-        </Card>
-
-        <div className="flex min-w-0 flex-col gap-6">
-          {!started ? <IdleBrief /> : null}
-          {view.error ? (
-            <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
-              {view.error}
+          </div>
+          {view.note ? (
+            <p className="mt-5 text-center text-[13px] text-[#6e6e73]">
+              {view.note}
+              {view.modelLabel ? ` · ${view.modelLabel}` : ""}
             </p>
           ) : null}
-          {view.tasks.length > 0 ? (
-            <section className="flex flex-col gap-3" aria-live="polite">
-              <SectionTitle icon={Waypoints} title="Plan" detail={view.planNote} />
-              <div className="grid gap-3 sm:grid-cols-2">
-                {view.tasks.map((task, index) => (
-                  <Card key={task.id} size="sm">
-                    <CardHeader>
-                      <div className="flex items-center justify-between gap-2">
-                        <Badge variant="outline">{task.role}</Badge>
-                        <span className="font-mono text-xs text-muted-foreground">0{index + 1}</span>
-                      </div>
-                      <CardTitle className="text-base">{task.title}</CardTitle>
-                      <CardDescription>{task.brief}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-xs text-muted-foreground">
-                        {task.dependsOn.length === 0
-                          ? "Starts immediately, in parallel with the other free task."
-                          : `Waits on ${task.dependsOn.join(" and ")}.`}
-                      </p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </section>
-          ) : null}
-
-          {lanes.length > 0 ? (
-            <section className="flex flex-col gap-3">
-              <SectionTitle
-                icon={Split}
-                title="Parallel"
-                detail="Ready workers share one super-step. A dependent worker is not sent until the judge accepts what it needs."
-              />
-              <div className="grid gap-3 xl:grid-cols-2">
-                {lanes.map(({ task, output, judgment, running, blocked }) => (
-                  <WorkerCard
-                    key={task.id}
-                    task={task}
-                    output={output}
-                    judgment={judgment}
-                    running={running}
-                    blocked={Boolean(blocked)}
-                  />
-                ))}
-              </div>
-            </section>
-          ) : null}
-
-          {view.judgments.length > 0 ? (
-            <section className="flex flex-col gap-3">
-              <SectionTitle
-                icon={Scale}
-                title="Judge"
-                detail="A draft is accepted at 0.72. Below that, it goes back with a critique if an attempt remains."
-              />
-              <div className="flex flex-col gap-2">
-                {view.judgments.map((judgment) => {
-                  const task = view.tasks.find((item) => item.id === judgment.taskId);
-                  return (
-                    <div
-                      key={`${judgment.taskId}-${judgment.attempt}`}
-                      className="grid gap-2 rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10 sm:grid-cols-[minmax(0,1fr)_8rem]"
-                    >
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium">{task?.title ?? judgment.taskId}</span>
-                          <Badge variant={judgment.verdict === "accept" ? "secondary" : "destructive"}>
-                            {judgment.verdict === "accept" ? "Accept" : "Revise"}
-                          </Badge>
-                          <span className="font-mono text-xs text-muted-foreground">
-                            attempt {judgment.attempt}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-sm text-muted-foreground">{judgment.critique}</p>
-                      </div>
-                      <div className="flex items-center gap-2 sm:flex-col sm:items-end">
-                        <span className="font-mono text-sm">{judgment.score.toFixed(2)}</span>
-                        <span className="h-1.5 w-full overflow-hidden rounded-full bg-muted sm:w-24">
-                          <span
-                            className={cn(
-                              "block h-full rounded-full",
-                              judgment.verdict === "accept" ? "bg-pass" : "bg-fail",
-                            )}
-                            style={{ width: `${Math.round(judgment.score * 100)}%` }}
-                          />
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          ) : null}
-
-          {view.tasks.length > 0 && (view.failures.length > 0 || view.status !== "running") ? (
-            <section className="flex flex-col gap-3">
-              <SectionTitle
-                icon={TriangleAlert}
-                title="Failures"
-                detail="Every miss is a record: what broke, and the recovery the graph chose."
-              />
-              {view.failures.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
-                  No failures. Every draft cleared on the first attempt.
-                </p>
-              ) : (
-                <ol className="flex flex-col gap-2">
-                  {view.failures.map((failure, index) => (
-                    <li
-                      key={failure.id}
-                      className="grid gap-2 rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10 sm:grid-cols-[2rem_minmax(0,1fr)_auto]"
-                    >
-                      <span className="font-mono text-xs text-muted-foreground">{index + 1}</span>
-                      <div>
-                        <p className="text-sm leading-relaxed">{failure.message}</p>
-                        <p className="mt-1 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
-                          {failure.stage} · {failure.kind}
-                          {failure.injected ? " · injected" : ""}
-                        </p>
-                      </div>
-                      <Badge variant="outline" className="h-fit w-fit">
-                        {RECOVERY[failure.recovery]}
-                      </Badge>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </section>
-          ) : null}
-
-          {view.answer ? (
-            <section className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="font-serif text-3xl">Answer</h2>
-                <OutcomeBadge outcome={view.outcome} />
-              </div>
-              <div className="rounded-2xl bg-paper px-5 py-6 text-ink shadow-[0_20px_60px_-30px_rgba(0,0,0,0.7)] sm:px-8 sm:py-8">
-                <Markdown text={view.answer} className="flex flex-col gap-4 text-[15px]" />
-              </div>
-            </section>
-          ) : null}
         </div>
+      </section>
+
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-20 px-5 pt-20 pb-24">
+        {!started ? <IdleBrief /> : null}
+        {view.error ? (
+          <p
+            className="rounded-2xl bg-white px-5 py-4 text-[15px] text-[#ff3b30] shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
+            role="alert"
+          >
+            {view.error}
+          </p>
+        ) : null}
+
+        {view.tasks.length > 0 ? (
+          <section className="flex flex-col gap-8" aria-live="polite">
+            <SectionTitle title="Plan." detail={view.planNote} />
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              {view.tasks.map((task, index) => (
+                <article key={task.id} className="rounded-[24px] bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+                  <div className="flex items-center justify-between text-[13px] text-[#6e6e73]">
+                    <span className="capitalize">{task.role}</span>
+                    <span>0{index + 1}</span>
+                  </div>
+                  <h3 className="mt-3 text-[22px] leading-tight font-semibold tracking-[-0.02em]">
+                    {task.title}
+                  </h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#6e6e73]">{task.brief}</p>
+                  <p className="mt-4 text-[13px] text-[#6e6e73]">
+                    {task.dependsOn.length === 0
+                      ? "Starts immediately, beside the other free task."
+                      : `Waits on ${task.dependsOn.join(" and ")}.`}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {lanes.length > 0 ? (
+          <section className="flex flex-col gap-8">
+            <SectionTitle
+              title="Parallel."
+              detail="Ready workers share one step. A dependent worker waits until the judge accepts what it needs."
+            />
+            <div className="grid items-start gap-4 lg:grid-cols-2">
+              {lanes.map(({ task, output, judgment, running, blocked }) => (
+                <WorkerCard
+                  key={task.id}
+                  task={task}
+                  output={output}
+                  judgment={judgment}
+                  running={running}
+                  blocked={Boolean(blocked)}
+                />
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {view.judgments.length > 0 ? (
+          <section className="flex flex-col gap-8">
+            <SectionTitle
+              title="Judge."
+              detail="Accepted at 0.72. Below that, the draft goes back with a critique if an attempt remains."
+            />
+            <div className="overflow-hidden rounded-[24px] bg-white shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+              {view.judgments.map((judgment, index) => {
+                const task = view.tasks.find((item) => item.id === judgment.taskId);
+                return (
+                  <div
+                    key={`${judgment.taskId}-${judgment.attempt}`}
+                    className={cn(
+                      "grid gap-3 px-6 py-5 sm:grid-cols-[minmax(0,1fr)_7rem]",
+                      index > 0 && "border-t border-black/5",
+                    )}
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[17px] font-medium tracking-tight">
+                          {task?.title ?? judgment.taskId}
+                        </span>
+                        <Badge
+                          variant={judgment.verdict === "accept" ? "secondary" : "destructive"}
+                          className="rounded-full font-normal"
+                        >
+                          {judgment.verdict === "accept" ? "Accept" : "Revise"}
+                        </Badge>
+                        <span className="text-[13px] text-[#6e6e73]">Attempt {judgment.attempt}</span>
+                      </div>
+                      <p className="mt-1 text-[15px] leading-relaxed text-[#6e6e73]">{judgment.critique}</p>
+                    </div>
+                    <div className="flex items-center gap-3 sm:flex-col sm:items-end">
+                      <span className="text-[15px] tabular-nums">{judgment.score.toFixed(2)}</span>
+                      <span className="h-1 w-full overflow-hidden rounded-full bg-[#e8e8ed] sm:w-24">
+                        <span
+                          className={cn(
+                            "block h-full rounded-full",
+                            judgment.verdict === "accept" ? "bg-[#34c759]" : "bg-[#ff3b30]",
+                          )}
+                          style={{ width: `${Math.round(judgment.score * 100)}%` }}
+                        />
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
+
+        {view.tasks.length > 0 && (view.failures.length > 0 || view.status !== "running") ? (
+          <section className="flex flex-col gap-8">
+            <SectionTitle
+              title="Failures."
+              detail="Every miss is a record: what broke, and the recovery the graph chose."
+            />
+            {view.failures.length === 0 ? (
+              <p className="rounded-[24px] bg-white px-6 py-8 text-[17px] text-[#6e6e73] shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+                No failures. Every draft cleared on the first attempt.
+              </p>
+            ) : (
+              <ol className="overflow-hidden rounded-[24px] bg-white shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+                {view.failures.map((failure, index) => (
+                  <li
+                    key={failure.id}
+                    className={cn(
+                      "grid gap-3 px-6 py-5 sm:grid-cols-[2rem_minmax(0,1fr)_auto]",
+                      index > 0 && "border-t border-black/5",
+                    )}
+                  >
+                    <span className="text-[13px] text-[#6e6e73]">{index + 1}</span>
+                    <div>
+                      <p className="text-[15px] leading-relaxed">{failure.message}</p>
+                      <p className="mt-1 text-[12px] text-[#6e6e73]">
+                        {failure.stage} · {failure.kind}
+                        {failure.injected ? " · injected" : ""}
+                      </p>
+                    </div>
+                    <Badge variant="outline" className="h-fit w-fit rounded-full border-black/10 font-normal">
+                      {RECOVERY[failure.recovery]}
+                    </Badge>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        ) : null}
+
+        {view.answer ? (
+          <section className="flex flex-col gap-8">
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="text-[40px] leading-none font-semibold tracking-[-0.03em] sm:text-[48px]">
+                The answer.
+              </h2>
+              <OutcomeBadge outcome={view.outcome} />
+            </div>
+            <div className="rounded-[28px] bg-white px-6 py-8 text-[#1d1d1f] shadow-[0_12px_40px_rgba(0,0,0,0.06)] sm:px-10 sm:py-10">
+              <Markdown text={view.answer} className="flex flex-col gap-4 text-[17px] leading-relaxed" />
+            </div>
+          </section>
+        ) : null}
       </div>
     </div>
   );
@@ -469,21 +481,12 @@ function StageRail({ stage }: { stage: StageName | null }) {
     { id: "failures", label: "Failures" },
   ] as const;
   return (
-    <ol className="grid grid-cols-4 gap-2 sm:w-80">
-      {items.map((item, index) => {
+    <ol className="flex items-center gap-3 text-[12px] sm:gap-4">
+      {items.map((item) => {
         const active = stage === item.id || (item.id === "failures" && stage === "abort");
         return (
-          <li key={item.id} className="flex flex-col gap-1">
-            <span
-              className={cn(
-                "h-1 rounded-full bg-border",
-                active && "bg-primary",
-                stage && !active && "bg-primary/40",
-              )}
-            />
-            <span className={cn("font-mono text-[10px] tracking-wide uppercase", active ? "text-primary" : "text-muted-foreground")}>
-              0{index + 1} {item.label}
-            </span>
+          <li key={item.id} className={cn(active ? "text-[#1d1d1f]" : "text-[#6e6e73]")}>
+            {item.label}
           </li>
         );
       })}
@@ -491,22 +494,11 @@ function StageRail({ stage }: { stage: StageName | null }) {
   );
 }
 
-function SectionTitle({
-  icon: Icon,
-  title,
-  detail,
-}: {
-  icon: typeof Waypoints;
-  title: string;
-  detail: string;
-}) {
+function SectionTitle({ title, detail }: { title: string; detail: string }) {
   return (
-    <div className="flex flex-col gap-1">
-      <h2 className="flex items-center gap-2 font-serif text-3xl">
-        <Icon className="size-5 text-primary" aria-hidden />
-        {title}
-      </h2>
-      {detail ? <p className="text-sm text-muted-foreground">{detail}</p> : null}
+    <div className="max-w-2xl">
+      <h2 className="text-[40px] leading-none font-semibold tracking-[-0.03em] sm:text-[48px]">{title}</h2>
+      {detail ? <p className="mt-3 text-[17px] leading-snug text-[#6e6e73]">{detail}</p> : null}
     </div>
   );
 }
@@ -541,77 +533,93 @@ function WorkerCard({
             : "Waiting";
 
   return (
-    <Card size="sm" className="min-w-0">
-      <CardHeader>
-        <div className="flex items-center justify-between gap-2">
-          <CardTitle className="text-base">{task.title}</CardTitle>
-          <Badge
-            variant={label === "Failed" || label === "Blocked" ? "destructive" : "outline"}
-            className={cn(label === "Accepted" && "border-pass/40 text-pass")}
-          >
-            {label}
-          </Badge>
-        </div>
-        <CardDescription>
-          {running
-            ? `Attempt ${running.attempt}`
-            : output
-              ? `Attempt ${output.attempt}${output.injected ? " · injected fault" : ""}`
-              : task.dependsOn.length
-                ? `Waiting on ${task.dependsOn.join(" and ")}`
-                : "Not sent yet"}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <article className="min-w-0 rounded-[24px] bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="text-[20px] leading-tight font-semibold tracking-[-0.02em]">{task.title}</h3>
+        <Badge
+          variant={label === "Failed" || label === "Blocked" ? "destructive" : "outline"}
+          className={cn(
+            "rounded-full border-black/10 font-normal",
+            label === "Accepted" && "border-transparent bg-[#e8f8ec] text-[#248a3d]",
+          )}
+        >
+          {label}
+        </Badge>
+      </div>
+      <p className="mt-1 text-[13px] text-[#6e6e73]">
+        {running
+          ? `Attempt ${running.attempt}`
+          : output
+            ? `Attempt ${output.attempt}${output.injected ? " · injected fault" : ""}`
+            : task.dependsOn.length
+              ? `Waiting on ${task.dependsOn.join(" and ")}`
+              : "Not sent yet"}
+      </p>
+      <div className="mt-4">
         {output?.status === "error" ? (
-          <p className="text-sm text-fail">{output.errorMessage}</p>
+          <p className="text-[15px] text-[#ff3b30]">{output.errorMessage}</p>
         ) : output?.content ? (
-          <Markdown text={output.content} className="flex flex-col gap-3 text-sm" />
+          <Markdown text={output.content} className="flex flex-col gap-3 text-[15px] leading-relaxed" />
         ) : (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-[15px] text-[#6e6e73]">
             {label === "Running" || label === "Retrying" || label === "Revising"
               ? "Writing."
               : "This lane is quiet."}
           </p>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </article>
   );
 }
 
 function OutcomeBadge({ outcome }: { outcome: Outcome }) {
-  if (outcome === "completed") return <Badge variant="secondary">Completed</Badge>;
-  if (outcome === "partial") return <Badge variant="outline">Partial</Badge>;
-  if (outcome === "aborted") return <Badge variant="destructive">Aborted</Badge>;
+  if (outcome === "completed") {
+    return <Badge className="rounded-full bg-[#e8f8ec] font-normal text-[#248a3d]">Completed</Badge>;
+  }
+  if (outcome === "partial") {
+    return (
+      <Badge variant="outline" className="rounded-full border-black/10 font-normal">
+        Partial
+      </Badge>
+    );
+  }
+  if (outcome === "aborted") return <Badge variant="destructive" className="rounded-full font-normal">Aborted</Badge>;
   return null;
 }
 
 function IdleBrief() {
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-dashed border-border px-5 py-6">
-      <h2 className="font-serif text-3xl">How a run moves</h2>
+    <section className="flex flex-col gap-8">
+      <h2 className="text-[40px] leading-none font-semibold tracking-[-0.03em] sm:text-[48px]">
+        How a run moves.
+      </h2>
       <ol className="grid gap-4 sm:grid-cols-2">
-        <BriefStep n="01" title="Plan" body="The planner returns four tasks with roles and dependencies. A bad plan is attempted once more, then the run aborts." />
-        <BriefStep n="02" title="Parallel" body="Frame and survey are Sent together. Stress waits for survey. Recommend waits for frame and stress." />
-        <BriefStep n="03" title="Judge" body="Each finished draft is scored against its success criteria. Under 0.72, the worker gets the critique and one more attempt." />
-        <BriefStep n="04" title="Failures" body="Timeouts retry. Rejected drafts revise. A dead task blocks whatever was waiting on it. If nothing was accepted, the run stops." />
+        <BriefStep
+          title="Plan"
+          body="Four tasks, with roles and dependencies. A bad plan is attempted once more, then the run stops."
+        />
+        <BriefStep
+          title="Parallel"
+          body="Frame and survey start together. Stress waits for survey. Recommend waits for both."
+        />
+        <BriefStep
+          title="Judge"
+          body="Each draft is scored against its own criteria. Under 0.72, it goes back once with a critique."
+        />
+        <BriefStep
+          title="Failures"
+          body="Timeouts retry. Rejected drafts revise. A dead task blocks whatever was waiting on it."
+        />
       </ol>
-      <Separator />
-      <p className="text-sm leading-relaxed text-muted-foreground">
-        The graph is a LangGraph StateGraph. Workers are a conditional edge that returns one
-        Send per ready task, and their writes merge through a reducer. One worker catching an
-        error records it. It does not tear down the others in that super-step.
-      </p>
-    </div>
+    </section>
   );
 }
 
-function BriefStep({ n, title, body }: { n: string; title: string; body: string }) {
+function BriefStep({ title, body }: { title: string; body: string }) {
   return (
-    <li className="flex flex-col gap-1">
-      <span className="font-mono text-[11px] text-primary">{n}</span>
-      <span className="font-medium">{title}</span>
-      <span className="text-sm leading-relaxed text-muted-foreground">{body}</span>
+    <li className="rounded-[24px] bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+      <span className="text-[22px] font-semibold tracking-[-0.02em]">{title}</span>
+      <p className="mt-2 text-[15px] leading-relaxed text-[#6e6e73]">{body}</p>
     </li>
   );
 }

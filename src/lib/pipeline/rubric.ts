@@ -9,7 +9,7 @@ export function structuralProblems(task: Task, content: string): string[] {
   }
   if (/evidence/i.test(task.success) && !/^## Evidence\b/m.test(text)) {
     problems.push(
-      "Add an ## Evidence section with one concrete failure mode and a rollback that does not need a deploy.",
+      "Add an Evidence heading with one concrete failure mode and a rollback that does not need a deploy.",
     );
   }
   if (task.role === "survey" && !/tradeoff/i.test(text)) {
