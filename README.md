@@ -1,0 +1,45 @@
+# Quorum
+
+Quorum is a multi-agent pipeline built as a LangGraph `StateGraph`. You give it a decision. A planner splits it into four tasks, workers run where the dependencies allow, a judge accepts or sends a draft back, and a settle step records every failure and chooses the recovery.
+
+## The graph
+
+```
+START → plan
+plan → Send(worker) for frame and survey, which share one super-step
+     → plan again, once, if the plan is invalid
+     → abort if the second plan is still invalid
+worker → judge → settle
+settle → Send(worker) to retry, revise, or start a task whose dependencies just cleared
+      → synthesize when at least one task was accepted
+      → abort when nothing was accepted
+```
+
+Workers do not share a draft. Each `Send` carries one assignment. Their writes land in `outputs`, `judgments`, and `failures` through reducers, so a parallel super-step can append instead of overwriting. A worker that times out returns an error record. It does not throw, so the other worker in that super-step still finishes.
+
+Recovery is explicit:
+
+| What happened | What the graph does |
+| --- | --- |
+| The plan is invalid | Replan once, then abort |
+| A worker times out or throws, and an attempt remains | Retry |
+| The judge scores a draft under 0.72, and an attempt remains | Revise, with the critique attached |
+| Attempts are used up | Dead-letter that task |
+| A task depends on a dead or blocked task | Block it, and do not run it |
+| Nothing was accepted | Abort |
+| Some tasks were accepted and some were not | Synthesize a partial answer |
+
+With **Inject faults** on, the first survey attempt times out and the first stress draft omits the Evidence section the judge requires. Both are marked injected in the ledger. The retry and the revision are ordinary edges, not a special case in the UI.
+
+Frame and survey have no dependencies, so they run together. Stress waits on survey. Recommend waits on frame and stress. If survey dies, stress and recommend are blocked and the answer is built from frame alone.
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+Open the app and run a decision. The three starters exercise the sample model, which is deterministic and needs no key. `npm test` runs the graph: parallel overlap, retry, revision, blocked dependents, replan, and abort.
+
+The sample model is the fallback. When `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` is set, a signed-in person gets that model instead. OpenAI is preferred when both are set. Optional model names: `OPENAI_MODEL` (default `gpt-4o-mini`) and `ANTHROPIC_MODEL` (default `claude-3-5-haiku-latest`).
