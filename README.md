@@ -42,4 +42,4 @@ npm run dev
 
 Open the app and run a decision. The three starters exercise the sample model, which is deterministic and needs no key. `npm test` runs the graph: parallel overlap, retry, revision, blocked dependents, replan, and abort.
 
-The sample model is the fallback. When `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` is set, a signed-in person gets that model instead. OpenAI is preferred when both are set. Optional model names: `OPENAI_MODEL` (default `gpt-4o-mini`) and `ANTHROPIC_MODEL` (default `claude-3-5-haiku-latest`).
+The sample model is the fallback, including for anyone who is not signed in. A live model runs only when `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` is set and the request carries a signed-in person from the published host. OpenAI is preferred when both are set. Optional model names: `OPENAI_MODEL` (default `gpt-4o-mini`) and `ANTHROPIC_MODEL` (default `claude-3-5-haiku-latest`). Keys are read from the environment and are never written into the repository or sent to the browser.

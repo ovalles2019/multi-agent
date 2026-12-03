@@ -182,7 +182,7 @@ export function PipelineConsole() {
     try {
       const response = await fetch("/api/run", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Quorum-Request": "1" },
         body: JSON.stringify({ request: text, injectFaults }),
       });
       if (!response.ok) {
