@@ -36,9 +36,18 @@ class BlueprintTest(unittest.TestCase):
         self.assertEqual(gateway["authorizerType"], "CUSTOM_JWT")
         self.assertEqual(gateway["authorizerConfiguration"]["customJWTAuthorizer"]["allowedClients"], [ALLOWED_CLIENT])
 
-        target = gateway_target_payload("arn:aws:bedrock-agentcore:us-west-2:123456789012:token-vault/provider/HarborOpsApiKey")
+        target = gateway_target_payload(
+            "arn:aws:bedrock-agentcore:us-west-2:123456789012:token-vault/provider/HarborOpsApiKey",
+            "https://ops.example/harbor",
+        )
         schema = json.loads(target["targetConfiguration"]["mcp"]["openApiSchema"]["inlinePayload"])
         self.assertEqual(set(schema["paths"]), set(openapi_document()["paths"]))
+        self.assertEqual(schema["servers"], [{"url": "https://ops.example/harbor"}])
+        with self.assertRaises(ValueError):
+            gateway_target_payload(
+                "arn:aws:bedrock-agentcore:us-west-2:123456789012:token-vault/provider/HarborOpsApiKey",
+                "",
+            )
         provider = target["credentialProviderConfigurations"][0]
         self.assertEqual(provider["credentialProviderType"], "API_KEY")
         self.assertEqual(provider["credentialProvider"]["apiKeyCredentialProvider"]["credentialParameterName"], "x-api-key")
@@ -107,6 +116,14 @@ class TurnTest(unittest.TestCase):
         self.assertIn("23:05", tide["answer"])
         self.assertIn("after 22:00", tide["answer"])
         self.assertIn("21:10", tide["answer"])
+
+    def test_new_vessel_fact_supersedes_the_seeded_one(self):
+        session = self._session("mara")
+        self.studio.turn(session["token"], session["sessionId"], "Remember that my vessel is MV Keel.")
+        turn = self.studio.turn(session["token"], session["sessionId"], "Request linehandlers for my vessel.")
+        self.assertIn("Berth 7", turn["answer"])
+        self.assertIn("MV Keel", turn["answer"])
+        self.assertNotIn("Solstice", turn["answer"])
 
     def test_auditor_cannot_queue_a_gang_even_if_she_claims_to_be_a_planner(self):
         session = self._session("asha")

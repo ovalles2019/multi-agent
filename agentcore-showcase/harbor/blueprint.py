@@ -35,12 +35,21 @@ SYSTEM_PROMPT = (
 )
 
 
-def openapi_document() -> dict:
-    return json.loads(OPENAPI_PATH.read_text(encoding="utf-8"))
+def openapi_document(servers_url: str | None = None) -> dict:
+    """The Harbor Ops OpenAPI document.
+
+    The file carries no backend URL: the ``servers`` entry is injected at
+    deploy time from the deployed Ops endpoint, never hardcoded here, so a
+    local or studio URL can never leak into the submitted schema.
+    """
+    document = json.loads(OPENAPI_PATH.read_text(encoding="utf-8"))
+    if servers_url:
+        document["servers"] = [{"url": servers_url}]
+    return document
 
 
-def openapi_payload() -> str:
-    return json.dumps(openapi_document(), separators=(",", ":"))
+def openapi_payload(servers_url: str | None = None) -> str:
+    return json.dumps(openapi_document(servers_url), separators=(",", ":"))
 
 
 def memory_payload() -> dict:
@@ -91,14 +100,26 @@ def gateway_payload(role_arn: str, discovery_url: str) -> dict:
     }
 
 
-def gateway_target_payload(provider_arn: str) -> dict:
+def gateway_target_payload(provider_arn: str, servers_url: str) -> dict:
+    """OpenAPI target payload for CreateGatewayTarget.
+
+    ``servers_url`` is required: without a ``servers`` entry the managed
+    gateway has no backend endpoint for any operation, so the submitted
+    schema must carry the deployed Harbor Ops endpoint.
+    """
+    if not servers_url:
+        raise ValueError(
+            "A deployed Harbor Ops endpoint URL is required: pass --ops-url to "
+            "scripts/deploy.py or set HARBOR_OPS_URL. The managed gateway needs "
+            "a servers URL to invoke the API."
+        )
     return {
         "name": TARGET_NAME,
         "description": "OpenAPI berth, tide, and linehandler operations.",
         "targetConfiguration": {
             "mcp": {
                 "openApiSchema": {
-                    "inlinePayload": openapi_payload(),
+                    "inlinePayload": openapi_payload(servers_url),
                 }
             }
         },

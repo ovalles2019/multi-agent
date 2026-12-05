@@ -3,7 +3,7 @@
   "info": {
     "title": "Harbor Ops",
     "version": "1.0.0",
-    "description": "Berth, tide, and linehandler operations. AgentCore Gateway turns each operation into an MCP tool."
+    "description": "Berth, tide, and linehandler operations. AgentCore Gateway turns each operation into an MCP tool. The servers URL is injected at deploy time from --ops-url (HARBOR_OPS_URL); this file carries no backend URL."
   },
   "paths": {
     "/berths/{berth}": {
