@@ -1,0 +1,3 @@
+# The studio server uses the Python standard library.
+# Install boto3 only when you run scripts/deploy.py --execute.
+boto3>=1.38
