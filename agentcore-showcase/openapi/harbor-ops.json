@@ -1,0 +1,89 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Harbor Ops",
+    "version": "1.0.0",
+    "description": "Berth, tide, and linehandler operations. AgentCore Gateway turns each operation into an MCP tool."
+  },
+  "paths": {
+    "/berths/{berth}": {
+      "get": {
+        "operationId": "get_berth",
+        "summary": "Read the vessel and draft limit at a berth.",
+        "description": "Returns the vessel alongside or expected, berth status, cargo, and the draft limit in meters.",
+        "parameters": [
+          {
+            "name": "berth",
+            "in": "path",
+            "required": true,
+            "description": "Berth number, such as 4.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "The berth record." },
+          "404": { "description": "No berth with that number." }
+        }
+      }
+    },
+    "/berths/{berth}/tide-windows": {
+      "get": {
+        "operationId": "list_tide_windows",
+        "summary": "List tide windows for the vessel at a berth.",
+        "description": "Returns each sailing window with start, end, and the maximum draft in meters the window can take.",
+        "parameters": [
+          {
+            "name": "berth",
+            "in": "path",
+            "required": true,
+            "description": "Berth number whose vessel needs a window.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Tide windows for the berth." },
+          "404": { "description": "No berth with that number." }
+        }
+      }
+    },
+    "/linehandlers": {
+      "post": {
+        "operationId": "request_linehandler",
+        "summary": "Queue a linehandler gang for a berth.",
+        "description": "Opens a work order for the mooring gang at the given berth and returns the work order id.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["berth"],
+                "properties": {
+                  "berth": {
+                    "type": "string",
+                    "description": "Berth number that needs linehandlers."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "The queued work order." },
+          "404": { "description": "No berth with that number." }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "opsApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "Outbound credential injected by the gateway. Callers never see the key."
+      }
+    }
+  },
+  "security": [{ "opsApiKey": [] }]
+}

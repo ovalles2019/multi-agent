@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Harbor · AgentCore</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="mast">
+    <div class="mast-inner">
+      <p class="eyebrow">Amazon Bedrock AgentCore</p>
+      <div class="title-row">
+        <h1>Harbor</h1>
+        <p class="runtime" id="runtime">Studio runtime</p>
+      </div>
+      <p class="lede">One harness plans a berth. Memory, Gateway, Identity, and Observability each take a step on the same turn.</p>
+      <ol class="stack" id="stack"></ol>
+    </div>
+  </header>
+
+  <main>
+    <section class="desk" aria-label="Harbor desk">
+      <div class="operators" id="operators" role="list"></div>
+      <form id="composer">
+        <label for="prompt">Ask Harbor</label>
+        <textarea id="prompt" rows="3" placeholder="Ask about a berth, a tide, or a gang."></textarea>
+        <div class="composer-row">
+          <div class="starters" id="starters"></div>
+          <div class="actions">
+            <button type="button" class="ghost" id="new-session">New session</button>
+            <button type="submit" id="send">Ask Harbor</button>
+          </div>
+        </div>
+      </form>
+      <p class="session" id="session"></p>
+      <ol class="transcript" id="transcript" aria-live="polite"></ol>
+    </section>
+
+    <aside class="rails" aria-label="AgentCore services">
+      <article class="rail" id="rail-identity">
+        <header><span>Identity</span><strong>Inbound JWT</strong></header>
+        <div class="rail-body" id="identity"></div>
+      </article>
+      <article class="rail" id="rail-memory">
+        <header><span>Memory</span><strong>Short-term and long-term</strong></header>
+        <div class="rail-body" id="memory"></div>
+      </article>
+      <article class="rail" id="rail-gateway">
+        <header><span>Gateway</span><strong>APIs as MCP tools</strong></header>
+        <div class="rail-body" id="gateway"></div>
+      </article>
+      <article class="rail" id="rail-trace">
+        <header><span>Observability</span><strong>This turn</strong></header>
+        <div class="rail-body" id="trace"></div>
+      </article>
+    </aside>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
