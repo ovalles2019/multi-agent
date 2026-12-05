@@ -84,7 +84,11 @@ def resolve_berth(text: str, records: list[Record]) -> str | None:
     for vessel, berth in _VESSEL_BERTH.items():
         if vessel in text:
             return berth
-    for record in records:
+    # Memory.retrieve ranks facts by query score, so an older vessel fact and
+    # a newer one can tie and the older one wins the first match. A newer
+    # vessel fact supersedes the older one, so scan facts newest-first and
+    # resolve the most recent applicable fact before any mutating tool call.
+    for record in reversed(records):
         if not record.namespace.endswith("/facts"):
             continue
         for vessel, berth in _VESSEL_BERTH.items():

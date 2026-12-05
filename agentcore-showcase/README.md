@@ -53,10 +53,11 @@ export HARBOR_OPS_API_KEY="..."          # read by the script, never passed as a
 python3 scripts/deploy.py \
   --discovery-url https://cognito-idp.us-west-2.amazonaws.com/us-west-2_xxx/.well-known/openid-configuration \
   --account-id 123456789012 \
-  --role-arn arn:aws:iam::123456789012:role/HarborHarnessRole
+  --role-arn arn:aws:iam::123456789012:role/HarborHarnessRole \
+  --ops-url https://ops.example/harbor
 ```
 
-That prints the plan. Add `--execute` to create the memory, the API-key credential provider, the MCP gateway, the OpenAPI target, and the harness. The script waits until each resource is `READY` or `ACTIVE`.
+That prints the plan. Add `--execute` to create the memory, the API-key credential provider, the MCP gateway, the OpenAPI target, and the harness. The script waits until each resource is `READY` or `ACTIVE`. `--ops-url` (or `HARBOR_OPS_URL`) is required for `--execute`: it is injected as the OpenAPI `servers` URL so the managed gateway has a backend endpoint to call. The checked-in `openapi/harbor-ops.json` carries no backend URL on purpose.
 
 Gateway tool rules in the studio (auditors cannot queue a gang) are the behavior an AgentCore Policy engine would enforce on that gateway. They are not submitted as Cedar from this repo.
 
